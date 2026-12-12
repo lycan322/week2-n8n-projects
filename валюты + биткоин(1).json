@@ -1,0 +1,562 @@
+{
+  "name": "валюты + биткоин",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "старт тут, начаается отсюда, тригер",
+        "height": 144,
+        "width": 182,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        384
+      ],
+      "typeVersion": 1,
+      "id": "c00f349b-4053-4d34-9997-4deaf18f41ee",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        208
+      ],
+      "id": "4df5a849-de7d-413e-afb6-563d2c94bfe0",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "https://www.cbr-xml-daily.ru/daily_json.js",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        176,
+        208
+      ],
+      "id": "5e01e767-43d0-4c89-a053-b25f8a5cb25d",
+      "name": "курсы валют"
+    },
+    {
+      "parameters": {
+        "url": "https://api.coinbase.com/v2/prices/btc-usd/spot",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        176,
+        672
+      ],
+      "id": "d4441d7f-6f5d-47c6-adb4-dce0a125d0a5",
+      "name": "биткоин"
+    },
+    {
+      "parameters": {
+        "content": "тут у нас либо объеденение в 1 объект либо в 1 массив добавление,\nAppend - складывает элементы из первого и второго входа друг за другом в один общий массив записей. \n\nCombine / Merge by Fields (Объединение по ключам или позиции): соединяет записи двух потоков в один объект\n\n\n\n\n\n\n\n\n\n\n\n\nКогда СТАВИТЬ Append Пример: клиенту падают заявки И с сайта (Вход 1), И с Авито/Telegram (Вход 2). Ты приводишь оба входа к одинаковым полям (имя, телефон), ставишь Append — и дальше одна общая нода записывает все заявки подряд в CRM",
+        "height": 704,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        464,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "82508c19-c95e-4c26-9449-b31ceacbb86a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53302e4c-a927-4fca-a13c-e2c675e25de5",
+              "name": "usd_rub",
+              "value": "={{ $json.Valute.USD.Value }}",
+              "type": "number"
+            },
+            {
+              "id": "7dcd5272-3f09-42bd-9dc2-09f5969b638e",
+              "name": "eur_rub",
+              "value": "={{ $json.Valute.EUR.Value }}",
+              "type": "number"
+            },
+            {
+              "id": "9cc2b737-72b5-46cc-b05a-ef5940f03d94",
+              "name": "BTC_USD",
+              "value": "={{ $json.data.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "e5633468-4141-4f71-b982-c44c4de3e5a6",
+              "name": "ВЕТЕР_КМ/Ч",
+              "value": "={{ $json.current.wind_speed_10m }}",
+              "type": "number"
+            },
+            {
+              "id": "db5a7207-dd18-4c65-8100-f428fb9cab04",
+              "name": "ТЕМПЕРАТУРА, °C",
+              "value": "={{ $json.current.temperature_2m }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        176
+      ],
+      "id": "00dbcff7-9e32-48c2-af47-2bb5bb07821e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "04250191-5d89-4501-8149-0e918aa4f212",
+              "leftValue": "={{ $json.usd_rub }}",
+              "rightValue": 82,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "7f8307a0-d53e-4017-80b6-8cb42782a5a7",
+              "leftValue": "={{ $json.eur_rub }}",
+              "rightValue": 89,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        880,
+        304
+      ],
+      "id": "9b9ab6c3-e011-4739-ad4f-3ca47b8c40e7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=56.01&longitude=37.85&current=temperature_2m,wind_speed_10m&relative_humidity_2m",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        176,
+        416
+      ],
+      "id": "4d280b93-d120-4fea-a6e5-016f9cd5ba33",
+      "name": "ПОГОДА"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "50ace891-cb6d-40dd-a610-dc5ef775b442",
+              "leftValue": "={{ $json.usd_rub }}",
+              "rightValue": 82,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "a1495454-abfe-4559-868a-e1397df92859",
+              "leftValue": "={{ $json.eur_rub }}",
+              "rightValue": 89,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1040,
+        112
+      ],
+      "id": "a1ad131c-70ab-43ae-86f7-b565a7b5f700",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b37f9991-d76a-4faa-9f46-e9b32b78860e",
+              "leftValue": "={{ $('Edit Fields').item.json.usd_rub }}",
+              "rightValue": 82,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "44d1239c-cd40-49a2-9bf6-0a624bfbdf0b",
+              "leftValue": "={{ $('Edit Fields').item.json.eur_rub }}",
+              "rightValue": 89,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1216,
+        288
+      ],
+      "id": "8305b2cc-b350-4b2a-a08e-8f5cd3726f17",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "chatId": "6128874416",
+        "text": "=<b>☀️ Доброе утро! Сводка на 06:50</b>\n<i>📍 Пушкино · ЦБ РФ · Coinbase</i>\n\n<blockquote><b>🌤 Погода сейчас:</b>\n• Температура: <code>{{ $('Edit Fields').item.json['ТЕМПЕРАТУРА, °C'] }}°C</code>\n• Ветер: <code>{{ $('Edit Fields').item.json['ВЕТЕР_КМ/Ч'] }} км/ч</code></blockquote>\n\n<b>💵 Валюты (ЦБ РФ):</b>\n• USD: <code>{{ $('Edit Fields').item.json.usd_rub }}</code> ₽\n• EUR: <code>{{ $('Edit Fields').item.json.eur_rub }}</code> ₽\n<blockquote>ДОЛЛАР И ЕВРО УПАЛИ ПО СРАВНЕНИЮ С 11.12.(ЕВРО БЫЛ ПО 89, А ДОЛЛАР ПО 82)</blockquote>\n\n📊 <a href=\"https://www.cbr.ru/\">Открыть сайт ЦБ РФ</a>\n\n<b>₿ Криптовалюта:</b>\n• BTC: <code>{{ $('Edit Fields').item.json.BTC_USD }}</code>\n\n\n",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        496
+      ],
+      "id": "f6732819-26cc-4dee-961b-95b4c78a0a47",
+      "name": "если оба понизились",
+      "webhookId": "370d6b81-9ae7-484e-b2d6-bea5410c88a6",
+      "credentials": {
+        "telegramApi": {
+          "id": "k9V89TVil6yNaV39",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6128874416",
+        "text": "=<b>☀️ Доброе утро! Сводка на 06:50</b>\n<i>📍 Пушкино · ЦБ РФ · Coinbase</i>\n\n<blockquote><b>🌤 Погода сейчас:</b>\n• Температура: <code>{{ $('Edit Fields').item.json['ТЕМПЕРАТУРА, °C'] }}°C</code>\n• Ветер: <code>{{ $('Edit Fields').item.json['ВЕТЕР_КМ/Ч'] }} км/ч</code></blockquote>\n\n<b>💵 Валюты (ЦБ РФ):</b>\n• USD: <code>{{ $('Edit Fields').item.json.usd_rub }}</code> ₽\n• EUR: <code>{{ $('Edit Fields').item.json.eur_rub }}</code> ₽\n<blockquote>ЕВРО ВЫРОС ПО СРАВНЕНИЮ С 11.12. А ДОЛЛАР УПАЛ (ЕВРО БЫЛ 89, А ДОЛЛАР 82)</blockquote>\n\n📊 <a href=\"https://www.cbr.ru/\">Открыть сайт ЦБ РФ</a>\n\n<b>₿ Криптовалюта:</b>\n• BTC: <code>{{ $('Edit Fields').item.json.BTC_USD }}</code> $",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        112
+      ],
+      "id": "d3007e1d-8368-4cad-b6df-c83102530a32",
+      "name": "повысился только евро, а доллар упал",
+      "webhookId": "9059b54e-fd5d-43f5-aa59-81eff1c47459",
+      "credentials": {
+        "telegramApi": {
+          "id": "k9V89TVil6yNaV39",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6128874416",
+        "text": "=<b>☀️ Доброе утро! Сводка на 06:50</b>\n<i>📍 Пушкино · ЦБ РФ · Coinbase</i>\n\n<blockquote><b>🌤 Погода сейчас:</b>\n• Температура: <code>{{ $('Edit Fields').item.json['ТЕМПЕРАТУРА, °C'] }}°C</code>\n• Ветер: <code>{{ $('Edit Fields').item.json['ВЕТЕР_КМ/Ч'] }} км/ч</code></blockquote>\n\n<b>💵 Валюты (ЦБ РФ):</b>\n• USD: <code>{{ $('Edit Fields').item.json.usd_rub }}</code> ₽\n• EUR: <code>{{ $('Edit Fields').item.json.eur_rub }}</code> ₽\n<blockquote>ДОЛЛАР ВЫРОС ПО СРАВНЕНИЮ С 11.12. А ЕВРО УПАЛ (ЕВРО БЫЛ ПО 89, А ДОЛЛАР ПО 82)</blockquote>\n\n📊 <a href=\"https://www.cbr.ru/\">Открыть сайт ЦБ РФ</a>\n\n<b>₿ Криптовалюта:</b>\n• BTC: <code>{{ $('Edit Fields').item.json.BTC_USD }}</code>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        464
+      ],
+      "id": "f1f18270-16f8-43fd-852d-b7857c6bb77e",
+      "name": "повысился только доллар а евро упал",
+      "webhookId": "82a3d9ca-da93-4d60-8f80-c9e550e42fd0",
+      "credentials": {
+        "telegramApi": {
+          "id": "k9V89TVil6yNaV39",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6128874416",
+        "text": "=<b>☀️ Доброе утро! Сводка на 06:50</b>\n<i>📍 Пушкино · ЦБ РФ · Coinbase</i>\n\n<blockquote><b>🌤 Погода сейчас:</b>\n• Температура: <code>{{ $('Edit Fields').item.json['ТЕМПЕРАТУРА, °C'] }}°C</code>\n• Ветер: <code>{{ $('Edit Fields').item.json['ВЕТЕР_КМ/Ч'] }} км/ч</code></blockquote>\n\n<b>💵 Валюты (ЦБ РФ):</b>\n• USD: <code>{{ $('Edit Fields').item.json.usd_rub }}</code> ₽\n• EUR: <code>{{ $('Edit Fields').item.json.eur_rub }}</code> ₽\n<blockquote>ЕВРО И ДОЛЛАР ВЫРОСЛИ ПО СРАВНЕНИЮ С 11.12</blockquote>\n\n📊 <a href=\"https://www.cbr.ru/\">Открыть сайт ЦБ РФ</a>\n\n<b>₿ Криптовалюта:</b>\n• BTC: <code>{{ $('Edit Fields').item.json.BTC_USD }}</code> $",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1232,
+        -32
+      ],
+      "id": "a8854413-6242-42aa-8183-9cb2f574833b",
+      "name": "Send a text message",
+      "webhookId": "0a2e2bf8-771a-4324-b2e3-e4183d46f4fe",
+      "credentials": {
+        "telegramApi": {
+          "id": "k9V89TVil6yNaV39",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                0
+              ],
+              "triggerAtHour": 6,
+              "triggerAtMinute": 50
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        432
+      ],
+      "id": "fa919eea-75f1-419f-ac1f-5265269899c5",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "курсы валют": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "биткоин": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "если оба понизились",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ПОГОДА": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "повысился только евро, а доллар упал",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "повысился только доллар а евро упал",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "повысился только евро, а доллар упал": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "курсы валют",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ПОГОДА",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "биткоин",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Moscow",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "fde8bb76-7f32-4d70-ab33-77612ed77996",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ceb9425abf21ad8e27befcbddcef217706d56684577b096248b0276730ae35b0"
+  },
+  "nodeGroups": [],
+  "id": "8aXwmRQrcGIavefM",
+  "tags": []
+}
